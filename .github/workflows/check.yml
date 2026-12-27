@@ -1,0 +1,28 @@
+# realm 규칙 검사와, 실제 Keycloak을 띄운 로그인·토큰 교환 시험
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_realm.py
+      - name: 로그인·토큰 교환 시험
+        run: |
+          for k in KC_ADMIN_PASSWORD VENFIT_BACKEND_CLIENT_SECRET SVC_ERP_VDF_READ_CLIENT_SECRET SVC_ERP_DODAM_READ_CLIENT_SECRET; do
+            echo "$k=$(openssl rand -hex 24)"
+          done > .env
+          docker compose up -d --wait
+          set -a; . ./.env; set +a
+          KC_URL=http://localhost:8180 python3 tests/token_test.py

@@ -6,6 +6,8 @@
 
 회사 SSO 설정. 시연에서는 Keycloak이 고객사 SSO(IdP)를 대신하며, 이 레포에는 Keycloak realm 설정(클라이언트·scope·역할·시연 계정)을 둠. 직접 만드는 서비스 코드는 없음. 여기를 바꾸면 백엔드·프론트·ERP·인프라가 모두 영향을 받으므로, 바꾸기 전에 "계약 변경" 이슈로 관련 담당자 OK를 받음. 시연 계정 비밀번호 같은 비밀 값은 커밋하지 않음.
 
+- 검사: `python3 scripts/check_realm.py`. PR에서는 `check`가 Keycloak을 띄워 `tests/token_test.py`까지 돌림.
+
 ## 작업 순서
 
 1. 이슈 먼저 만듦. org 공통 템플릿(작업·버그·계약 변경) 중 하나를 그대로 채움.
