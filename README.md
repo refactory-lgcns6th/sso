@@ -1,6 +1,6 @@
 # venfit-sso
 
-회사 SSO(realm `venfit-demo`) 역할을 하는 시연 Keycloak(26.8.2)의 설정이다. 시연 EC2와 노트북(`compose.yaml`)이 같은 파일을 가져온다.
+회사 SSO(realm `venfit-demo`) 역할을 하는 시연 Keycloak(26.8.2)의 설정이다. 노트북(`compose.yaml`)에서 이 파일로 띄운다.
 **비밀 값은 없다.** 클라이언트 비밀 값은 `${...}` 자리로 두고 Keycloak이 가져올 때 환경 변수로 채운다([문서](https://www.keycloak.org/server/importExport)).
 
 | 항목 | 값 |
@@ -71,6 +71,6 @@ $K set-password -r venfit-demo --username requester --new-password '<정한 비�
 ## 바꿀 때
 
 - realm은 **처음 뜰 때만** 가져온다. 이미 있으면 건너뛴다. 파일을 바꾸면 컨테이너를 지우고 다시 띄운다(사용자 비밀번호도 다시 정한다).
-- 시연 EC2는 venfit-infra-customer에 적힌 커밋의 파일을 받는다. 파일을 바꾸면 그 커밋도 바꾼다.
+- 시연 EC2와 노트북 통합 환경은 아직 venfit-deploy `demo/keycloak/`의 파일을 받는다. 받는 곳을 이 레포로 바꿀 때까지 realm은 두 곳을 함께 고친다.
 - 자동 검사(`check`)가 비밀 값이 들어갔는지와 위 설정이 그대로인지 보고(`scripts/check_realm.py`), Keycloak을 띄워 아래 시험까지 돌린다.
 - 동작 시험: `tests/token_test.py`(로그인, 토큰 교환, `erp.write` 제한, `empNo` 수정 거부, 자동 업무 계정). 시험 사용자의 비밀번호를 무작위로 바꾸므로 시험용으로 띄운 곳에서만 돌린다.
