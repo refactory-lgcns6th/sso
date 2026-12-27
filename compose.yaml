@@ -16,6 +16,9 @@ services:
       VENFIT_BACKEND_CLIENT_SECRET: ${VENFIT_BACKEND_CLIENT_SECRET:?.env를 채운다}
       SVC_ERP_VDF_READ_CLIENT_SECRET: ${SVC_ERP_VDF_READ_CLIENT_SECRET:?.env를 채운다}
       SVC_ERP_DODAM_READ_CLIENT_SECRET: ${SVC_ERP_DODAM_READ_CLIENT_SECRET:?.env를 채운다}
+      # 노트북에서만 여는 http 로그인 주소(화면 개발 서버, 백엔드). 시연 서버에는 넣지 않는다
+      LOCAL_REDIRECT_FRONTEND: http://localhost:3000/*
+      LOCAL_REDIRECT_BACKEND: http://localhost:8080/*
     volumes:
       - ./realm-venfit-demo.json:/opt/keycloak/data/import/realm-venfit-demo.json:ro
     healthcheck:

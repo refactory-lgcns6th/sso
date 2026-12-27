@@ -40,6 +40,9 @@ b = clients["venfit-backend"]
 need(flows["venfit-backend"] == (True, False, False, False) and b["publicClient"] is False, "venfit-backend 로그인 흐름")
 need(b["attributes"].get("pkce.code.challenge.method") == "S256", "venfit-backend PKCE")
 need(b["attributes"].get("standard.token.exchange.enabled") == "true", "venfit-backend 토큰 교환")
+need(set(b["redirectUris"]) == {"https://localhost:8000/*", "https://venfit.demo.internal/*",
+                                "${LOCAL_REDIRECT_FRONTEND:https://localhost:8000/*}", "${LOCAL_REDIRECT_BACKEND:https://localhost:8000/*}"},
+     "venfit-backend 로그인 주소: http 주소는 compose.yaml에서만 넣는다")
 need(set(b["optionalClientScopes"]) == {"erp-vdf-aud", "erp-dodam-aud", "erp.write"}, "venfit-backend Optional scope")
 need(not {"erp-vdf-aud", "erp-dodam-aud", "erp.write"} & set(b["defaultClientScopes"]), "ERP scope를 Default로 두지 않는다")
 need("erp.read" not in scopes, "erp.read는 만들지 않는다")

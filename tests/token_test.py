@@ -131,6 +131,14 @@ def main():
         pw[u] = secrets.token_urlsafe(18)
         call(f"{ADMIN}/users/{uid}/reset-password", body={"type": "password", "value": pw[u], "temporary": False}, token=adm, method="PUT")
 
+    # http 로그인 주소는 노트북에서만 열리고 시연 서버에서는 거절된다
+    for port in (3000, 8080):
+        try:
+            opened = bool(login("requester", pw["requester"], secret=bs, redirect=f"http://localhost:{port}/api/v1/auth/callback"))
+        except RuntimeError:
+            opened = False
+        mark(f"HTTP_REDIRECT_{port}", opened == URL.startswith("http://"))
+
     def exchange(tok, scope, audience=None):
         f = {"grant_type": GRANT, "subject_token": tok, "subject_token_type": ATYPE, "requested_token_type": ATYPE,
              "scope": scope, "client_id": "venfit-backend", "client_secret": bs}
