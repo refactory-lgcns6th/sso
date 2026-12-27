@@ -273,8 +273,8 @@
       "redirectUris": [
         "https://localhost:8000/*",
         "https://venfit.demo.internal/*",
-        "http://localhost:3000/*",
-        "http://localhost:8080/*"
+        "${LOCAL_REDIRECT_FRONTEND:https://localhost:8000/*}",
+        "${LOCAL_REDIRECT_BACKEND:https://localhost:8000/*}"
       ],
       "webOrigins": [],
       "attributes": {
