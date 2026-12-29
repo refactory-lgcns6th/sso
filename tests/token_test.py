@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""시연 Keycloak realm 시험: 로그인(인가 코드 + PKCE), 토큰 교환, erp.write 역할 제한, empNo 수정 거부, 자동 업무 계정.
+"""시연 Keycloak realm 시험: 로그인(인가 코드 + PKCE), 토큰 교환, erp.write 역할 제한, empNo 수정 거부, 역할 변경 이력, 자동 업무 계정.
 
 표준 라이브러리만 쓴다. 시험 사용자의 비밀번호는 이 스크립트가 무작위로 정한다(지금 비밀번호가 바뀐다).
   KC_URL              예: http://localhost:8180, https://keycloak.demo.internal:8443
@@ -163,7 +163,18 @@ def main():
     for u, emp in (("vdf-requester", "M20101"), ("vdf-buyer", "P20101")):
         st, c = exchange(tok[u], "erp-vdf-aud erp.write")
         mark(f"VDF_USER_{u}", st == 200 and aud(c) == {"erp-vdf"} and c.get("empNo") == emp and "erp.write" in c["scope"].split(), json.dumps(c, ensure_ascii=False))
-    call(f"{ADMIN}/users/{op_id}", token=admin(), method="DELETE")
+    # 역할을 주고 뺀 이력에 시각, 관리자, 대상 사용자, 역할이 남는다. 비밀번호는 남지 않는다
+    adm = admin()
+    call(f"{ADMIN}/users/{op_id}/role-mappings/realm", body=[role], token=adm, method="DELETE")
+    me = json.loads(call(f"{URL}/admin/realms/master/users?username=admin&exact=true", token=adm)[1])[0]["id"]
+    st, body, _ = call(f"{ADMIN}/admin-events?max=1000", token=adm)
+    events = json.loads(body) if st == 200 else []
+    for kind, name in (("CREATE", "GRANT"), ("DELETE", "REVOKE")):
+        e = next((e for e in events if e["operationType"] == kind and e["resourcePath"] == f"users/{op_id}/role-mappings/realm"), {})
+        roles = [x["name"] for x in json.loads(e.get("representation") or "[]")]
+        mark(f"ROLE_{name}_EVENT", bool(e.get("time")) and e["authDetails"]["userId"] == me and roles == ["OPERATOR"], f"{st} 시각 {e.get('time')}, 역할 {roles}")
+    mark("EVENT_NO_PASSWORD", bool(events) and not any(p in body for p in pw.values()), f"이력 {len(events)}개")
+    call(f"{ADMIN}/users/{op_id}", token=adm, method="DELETE")
 
     # Account Console에서 본인이 empNo를 바꾸려 하면 거부된다
     acc = login("requester", pw["requester"], "account-console", redirect=f"{REALM}/account/")

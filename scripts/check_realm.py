@@ -36,6 +36,7 @@ scopes = {s["name"]: s for s in r["clientScopes"]}
 flows = {n: tuple(bool(c.get(k)) for k in FLOWS) for n, c in clients.items()}
 
 need(r["realm"] == "venfit-demo" and r["registrationAllowed"] is False, "realm 이름과 회원가입 끔")
+need(r.get("adminEventsEnabled") is True and r.get("adminEventsDetailsEnabled") is True, "관리자 이벤트와 상세 저장을 켠다(역할 변경 이력)")
 b = clients["venfit-backend"]
 need(flows["venfit-backend"] == (True, False, False, False) and b["publicClient"] is False, "venfit-backend 로그인 흐름")
 need(b["attributes"].get("pkce.code.challenge.method") == "S256", "venfit-backend PKCE")
