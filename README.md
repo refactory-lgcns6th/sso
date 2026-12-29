@@ -79,7 +79,7 @@ $K set-password -r venfit-demo --username requester --new-password '<정한 비�
 |---|---|
 | 언제 | 시각(Time) |
 | 부여인지 회수인지 | 동작(Operation type). `CREATE`는 부여, `DELETE`는 회수 |
-| 누구의 역할인지 | 경로(Resource path) `users/<사용자 ID>/role-mappings/realm`. 이 ID로 Users에서 찾는다 |
+| 누구의 역할인지 | 경로(Resource path) `users/<사용자 ID>/role-mappings/realm`. 목록에서는 잘려 보여 마우스를 올려야 전체가 보인다. **Users** 검색창에 `id:<사용자 ID>`로 넣어 찾는다(ID만 넣으면 나오지 않는다) |
 | 어떤 역할인지 | 그 줄의 상세(Representation)에 있는 `name` |
 | 누가 바꿨는지 | 그 줄의 상세(Auth)에 있는 관리자 사용자 ID |
 
@@ -91,6 +91,6 @@ $K set-password -r venfit-demo --username requester --new-password '<정한 비�
 
 - realm은 **처음 뜰 때만** 가져온다. 이미 있으면 건너뛴다. 파일을 바꾸면 컨테이너를 지우고 다시 띄운다(사용자 비밀번호도 다시 정한다).
 - 시연 EC2는 venfit-infra-customer의 `demo_realm_git_ref`에 적힌 커밋의 파일을 받는다. 여기서 병합해도 그 값을 바꾸기 전에는 반영되지 않는다.
-- 노트북 통합 환경은 아직 venfit-deploy `demo/keycloak/`의 파일을 쓴다(venfit-deploy#92에서 바꿈).
+- 노트북 통합 환경은 venfit-deploy `versions.env`의 `SSO_REF`에 적힌 커밋의 파일을 받는다. 위의 `demo_realm_git_ref`와 함께 바꾼다.
 - 자동 검사(`check`)가 비밀 값이 들어갔는지와 위 설정이 그대로인지 보고(`scripts/check_realm.py`), Keycloak을 띄워 아래 시험까지 돌린다.
 - 동작 시험: `tests/token_test.py`(로그인, 토큰 교환, `erp.write` 제한, `empNo` 수정 거부, 역할 변경 이력, 자동 업무 계정). 시험 사용자의 비밀번호를 무작위로 바꾸므로 시험용으로 띄운 곳에서만 돌린다.
